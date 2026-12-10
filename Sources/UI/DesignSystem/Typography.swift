@@ -8,6 +8,11 @@ enum PretendardWeight: String {
     case bold = "Pretendard-Bold"
 }
 
+extension Font {
+    /// 코드와 로그에 쓰는 고정폭 글꼴.
+    static let codeFontName = "JetBrainsMono-Regular"
+}
+
 /// Figma 텍스트 스타일. 자간은 글자 크기에 대한 비율이다.
 struct Typography {
     let size: CGFloat

@@ -28,7 +28,7 @@ struct LogPanel: View {
 extension View {
     /// 시각과 코드 위치에 쓰는 12pt 고정폭 글꼴.
     func logFont() -> some View {
-        font(.system(.caption, design: .monospaced))
+        font(.custom(Font.codeFontName, size: 12, relativeTo: .caption))
     }
 }
 

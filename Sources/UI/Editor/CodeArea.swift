@@ -26,12 +26,11 @@ struct CodeArea: View {
     var suggestion: CompletionSuggestion?
     var onAcceptSuggestion: () -> Void = {}
 
-    // 시안은 JetBrains Mono. 글꼴 파일을 추가하면 아래 font만 바꾼다.
     @ScaledMetric(relativeTo: .caption) private var fontSize: CGFloat = 12
     @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var numberWidth: CGFloat = 26
 
-    private var font: Font { .system(size: fontSize, design: .monospaced) }
+    private var font: Font { .custom(Font.codeFontName, fixedSize: fontSize) }
 
     var body: some View {
         GeometryReader { area in
