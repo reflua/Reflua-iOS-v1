@@ -6,6 +6,15 @@ enum BotLanguage: String, CaseIterable, Identifiable {
     case python = "Python"
 
     var id: Self { self }
+
+    init?(fileExtension: String) {
+        switch fileExtension.lowercased() {
+        case "js": self = .javaScript
+        case "ts": self = .typeScript
+        case "py": self = .python
+        default: return nil
+        }
+    }
 }
 
 struct Bot: Identifiable, Hashable {
