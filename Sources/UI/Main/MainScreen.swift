@@ -49,10 +49,11 @@ struct MainScreen<Header: View, Content: View>: View {
 
 struct MainTitle: View {
     let title: String
+    var weight = PretendardWeight.medium
 
     var body: some View {
         Text(title)
-            .typography(.large)
+            .typography(.large, weight: weight)
             .foregroundStyle(Color.textPrimary)
             .accessibilityAddTraits(.isHeader)
     }
