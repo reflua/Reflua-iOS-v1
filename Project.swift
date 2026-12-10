@@ -20,6 +20,7 @@ let project = Project(
                         "Pretendard-Medium.otf",
                         "Pretendard-SemiBold.otf",
                         "Pretendard-Bold.otf",
+                        "JetBrainsMono-Regular.ttf",
                     ],
                 ]
             ),
