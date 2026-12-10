@@ -7,7 +7,10 @@ struct ConsoleView: View {
     let isRunning: Bool
     let actions: BotScreenActions
     let onSelectSection: (ConsoleSection) -> Void
-    let onExport: () -> Void
+    /// 초기화하면 지워지는 콘솔, 이벤트, 오류 기록의 수.
+    let recordCount: Int
+    /// 파일로 내보낼 내용.
+    let exportText: () -> String
     let onReset: () -> Void
     let onRun: () -> Void
 
@@ -16,6 +19,10 @@ struct ConsoleView: View {
     @State private var levels: Set<LogLevel>
     @State private var isAutoScrollOn = true
     @State private var isResetPresented = false
+    @State private var isExporterPresented = false
+    @State private var isExportFailed = false
+    @State private var resetsAfterExport = false
+    @State private var exportDocument: LogDocument?
 
     init(
         botName: String,
@@ -27,7 +34,8 @@ struct ConsoleView: View {
         query: String = "",
         levels: Set<LogLevel> = [],
         onSelectSection: @escaping (ConsoleSection) -> Void = { _ in },
-        onExport: @escaping () -> Void = {},
+        recordCount: Int? = nil,
+        exportText: @escaping () -> String = { "" },
         onReset: @escaping () -> Void = {},
         onRun: @escaping () -> Void = {}
     ) {
@@ -37,7 +45,8 @@ struct ConsoleView: View {
         self.isRunning = isRunning
         self.actions = actions
         self.onSelectSection = onSelectSection
-        self.onExport = onExport
+        self.recordCount = recordCount ?? self.lineCount
+        self.exportText = exportText
         self.onReset = onReset
         self.onRun = onRun
         _isSearching = State(initialValue: isSearching)
@@ -74,15 +83,40 @@ struct ConsoleView: View {
             }
         }
         .sheet(isPresented: $isResetPresented) {
-            ConsoleResetSheet(lineCount: lineCount) {
+            // 시트가 닫힌 뒤에 열어야 내보내기 창이 나타난다.
+            if resetsAfterExport { presentExporter() }
+        } content: {
+            ConsoleResetSheet(lineCount: recordCount) {
+                resetsAfterExport = true
                 isResetPresented = false
-                onExport()
-                onReset()
             } onReset: {
                 isResetPresented = false
                 onReset()
             }
         }
+        .fileExporter(
+            isPresented: $isExporterPresented,
+            document: exportDocument,
+            contentType: .plainText,
+            defaultFilename: "\(botName) 로그"
+        ) { result in
+            switch result {
+            case .success:
+                if resetsAfterExport { onReset() }
+            case .failure:
+                isExportFailed = true
+            }
+        }
+        .alert("로그를 내보내지 못했어요", isPresented: $isExportFailed) {
+            Button("확인") {}
+        } message: {
+            Text("기록은 그대로 남아 있어요. 다시 시도해 주세요.")
+        }
+    }
+
+    private func presentExporter() {
+        exportDocument = LogDocument(text: exportText())
+        isExporterPresented = true
     }
 
     private static let bottomID = "console-bottom"
@@ -97,8 +131,14 @@ struct ConsoleView: View {
             }
             Spacer(minLength: 0)
             toolbarButton("검색", color: .bgBrand) { isSearching = true }
-            toolbarButton("내보내기", color: .bgBrand, action: onExport)
-            toolbarButton("초기화", color: .textTertiary) { isResetPresented = true }
+            toolbarButton("내보내기", color: .bgBrand) {
+                resetsAfterExport = false
+                presentExporter()
+            }
+            toolbarButton("초기화", color: .textTertiary) {
+                resetsAfterExport = false
+                isResetPresented = true
+            }
         }
         .lineLimit(1)
     }
