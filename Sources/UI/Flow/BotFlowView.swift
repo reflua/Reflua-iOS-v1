@@ -31,7 +31,7 @@ struct BotFlowView: View {
                 onCreate: { model.path.append(.creation) },
                 onImport: { isBotImporterPresented = true }
             )
-            .toolbar(.hidden, for: .navigationBar)
+            .hidesNavigationBar()
             .confirmationDialog("더보기", isPresented: $isListMenuPresented) {
                 Button("모두 실행") { model.setAllRunning(true) }
                     .disabled(model.bots.allSatisfy(\.isRunning))
@@ -49,7 +49,7 @@ struct BotFlowView: View {
             }
             .navigationDestination(for: BotRoute.self) { route in
                 destination(route)
-                    .toolbar(.hidden, for: .navigationBar)
+                    .hidesNavigationBar()
             }
         }
     }
