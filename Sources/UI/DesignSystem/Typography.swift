@@ -21,6 +21,7 @@ struct Typography {
     static let title = Typography(size: 20, weight: .semiBold, lineHeight: 1.4, letterSpacing: 0, relativeTo: .title3)
     static let body1 = Typography(size: 18, weight: .regular, lineHeight: 1.4, letterSpacing: -0.01, relativeTo: .body)
     static let large = Typography(size: 16, weight: .medium, lineHeight: 1.4, letterSpacing: -0.01, relativeTo: .callout)
+    static let setting = Typography(size: 16, weight: .medium, lineHeight: 1.375, letterSpacing: 0, relativeTo: .callout)
     static let body2 = Typography(size: 16, weight: .regular, lineHeight: 1.4, letterSpacing: -0.005, relativeTo: .callout)
     static let small = Typography(size: 14, weight: .regular, lineHeight: 1.5, letterSpacing: -0.01, relativeTo: .subheadline)
     static let caption = Typography(size: 12, weight: .regular, lineHeight: 1.4, letterSpacing: 0, relativeTo: .caption)
@@ -47,6 +48,11 @@ private struct TypographyModifier: ViewModifier {
             .lineSpacing(extraSpacing)
             .padding(.vertical, extraSpacing / 2)
     }
+}
+
+extension EnvironmentValues {
+    /// 설정 화면에서는 공통 컴포넌트의 글자를 모두 16pt Medium으로 표시한다.
+    @Entry var usesSettingTypography = false
 }
 
 extension View {

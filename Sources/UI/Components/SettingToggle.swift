@@ -5,15 +5,16 @@ struct SettingToggle: View {
     let title: String
     let detail: String
     @Binding var isOn: Bool
+    @Environment(\.usesSettingTypography) private var usesSettingTypography
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: Spacing.space4) {
                 Text(title)
-                    .typography(.small, weight: .medium)
+                    .typography(usesSettingTypography ? .setting : .small, weight: .medium)
                     .foregroundStyle(Color.textPrimary)
                 Text(detail)
-                    .typography(.caption)
+                    .typography(usesSettingTypography ? .setting : .caption)
                     .foregroundStyle(Color.textTertiary)
             }
         }

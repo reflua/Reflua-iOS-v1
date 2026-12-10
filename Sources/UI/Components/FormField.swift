@@ -4,16 +4,17 @@ import SwiftUI
 struct FormField<Content: View>: View {
     let label: String
     @ViewBuilder let content: Content
+    @Environment(\.usesSettingTypography) private var usesSettingTypography
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.space8) {
             Text(label)
-                .typography(.small, weight: .semiBold)
+                .typography(usesSettingTypography ? .setting : .small, weight: usesSettingTypography ? .medium : .semiBold)
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityHidden(true)
 
             HStack(spacing: Spacing.space8) { content }
-                .typography(.body2)
+                .typography(usesSettingTypography ? .setting : .body2)
                 .foregroundStyle(Color.textPrimary)
                 .padding(.horizontal, Spacing.space16)
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
