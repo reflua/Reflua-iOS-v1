@@ -6,11 +6,24 @@ struct MainFlowView: View {
     @State private var model = BotFlowModel()
     @State private var environment = RuntimeEnvironment.sample
     @State private var isLanguagePresented = false
+    @State private var isReconnecting = false
 
     var body: some View {
         switch tab {
-        case .home, .worker:
+        case .home:
             HomeView(summary: summary, onSelectTab: select)
+        case .worker:
+            WorkerView(
+                worker: summary.worker,
+                runningBots: model.bots.filter(\.isRunning),
+                isReconnecting: isReconnecting,
+                onSelectTab: select,
+                onOpenBot: { bot in
+                    model.openDetail(bot)
+                    tab = .bots
+                },
+                onReconnect: reconnect
+            )
         case .bots:
             BotFlowView(model: model, defaultLanguage: environment.defaultLanguage, onSelectTab: select)
         case .settings:
@@ -43,10 +56,17 @@ struct MainFlowView: View {
     }
 
     private func select(_ newTab: MainTab) {
-        // Worker 화면은 아직 시안이 없어 이동하지 않는다.
-        guard newTab != .worker else { return }
         if newTab == .bots { model.path = [] }
         tab = newTab
+    }
+
+    /// 서버를 연결하기 전까지 다시 연결하는 모습만 재현한다.
+    private func reconnect() {
+        isReconnecting = true
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            isReconnecting = false
+        }
     }
 }
 
