@@ -57,7 +57,9 @@ struct BotWorkspaceView: View {
                 isRunning: model.bot.isRunning,
                 actions: actions,
                 onSelectSection: { model.consoleSection = $0 },
-                onReset: { model.project.logs = [] },
+                recordCount: model.project.recordCount,
+                exportText: { model.project.exportedRecords },
+                onReset: { model.project.clearRecords() },
                 onRun: { model.run() }
             )
         case .events:

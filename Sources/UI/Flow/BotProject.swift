@@ -79,6 +79,42 @@ extension BotProject {
     }
 }
 
+// MARK: - 기록
+
+extension BotProject {
+    var recordCount: Int { logs.count + events.count + errors.count }
+
+    /// 콘솔, 이벤트, 오류 기록을 한 파일에 담을 글로 만든다.
+    var exportedRecords: String {
+        let eventLines = events.map { event in
+            let outcome = switch event.outcome {
+            case .completed(let milliseconds): "완료 \(milliseconds)ms"
+            case .failed(let reason): "실패 \(reason)"
+            }
+            return "\(event.time) \(event.kind) [\(event.room)] \(event.sender): \(event.message) (\(outcome))"
+        }
+        let errorLines = errors.flatMap { error in
+            ["\(error.time) \(error.name): \(error.message) (\(error.location))"] + error.stackTrace.map { "    \($0)" }
+        }
+        let sections = [
+            ("콘솔", logs.map { "\($0.time) \($0.level.rawValue) \($0.message)" }),
+            ("이벤트", eventLines),
+            ("오류", errorLines)
+        ]
+        return sections
+            .filter { !$0.1.isEmpty }
+            .map { "[\($0.0)]\n" + $0.1.joined(separator: "\n") + "\n" }
+            .joined(separator: "\n")
+    }
+
+    mutating func clearRecords() {
+        logs = []
+        events = []
+        errors = []
+        eventSummary = EventSummary(received: 0, handled: 0, failed: 0)
+    }
+}
+
 // MARK: - 파일
 
 extension BotProject {
