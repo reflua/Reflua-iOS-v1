@@ -4,10 +4,11 @@ struct RefluaChip: View {
     let title: String
     var isHighlighted = true
     var horizontalPadding: CGFloat = Spacing.space12
+    @Environment(\.usesSettingTypography) private var usesSettingTypography
 
     var body: some View {
         Text(title)
-            .typography(.caption)
+            .typography(usesSettingTypography ? .setting : .caption)
             .foregroundStyle(isHighlighted ? Color.textBrand : Color.textSecondary)
             .padding(.horizontal, horizontalPadding)
             .frame(minHeight: 28)

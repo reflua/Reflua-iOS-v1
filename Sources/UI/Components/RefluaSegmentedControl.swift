@@ -6,6 +6,7 @@ struct RefluaSegmentedControl<Option: Hashable>: View {
     let selection: Option
     let title: (Option) -> String
     let onSelect: (Option) -> Void
+    @Environment(\.usesSettingTypography) private var usesSettingTypography
 
     var body: some View {
         HStack(spacing: Spacing.space4) {
@@ -16,7 +17,10 @@ struct RefluaSegmentedControl<Option: Hashable>: View {
                     onSelect(option)
                 } label: {
                     Text(title(option))
-                        .typography(.small, weight: isSelected ? .semiBold : .medium)
+                        .typography(
+                            usesSettingTypography ? .setting : .small,
+                            weight: isSelected && !usesSettingTypography ? .semiBold : .medium
+                        )
                         .foregroundStyle(isSelected ? Color.textPrimary : Color.textTertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

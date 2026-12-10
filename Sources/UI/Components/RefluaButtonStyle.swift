@@ -11,12 +11,13 @@ struct RefluaButtonStyle: ButtonStyle {
     var minHeight: CGFloat = 48
     var horizontalPadding = Spacing.space24
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.usesSettingTypography) private var usesSettingTypography
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.radius8)
 
         configuration.label
-            .typography(.small)
+            .typography(usesSettingTypography ? .setting : .small)
             .foregroundStyle(foreground)
             .padding(.horizontal, horizontalPadding)
             .frame(maxWidth: .infinity, minHeight: minHeight)
