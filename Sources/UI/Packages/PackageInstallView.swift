@@ -17,7 +17,7 @@ struct PackageSearchResult: Identifiable {
 struct PackageInstallation {
     let name: String
     let version: String
-    let progress: Double
+    var progress: Double
     let logs: [String]
 
     /// 시안에 있는 예시 값.
