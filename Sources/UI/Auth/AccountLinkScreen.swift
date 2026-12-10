@@ -4,6 +4,7 @@ import SwiftUI
 struct AccountLinkScreen<Content: View, Footer: View>: View {
     let title: String
     let subtitle: String
+    var topPadding: CGFloat = 36
     let onBack: () -> Void
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
@@ -26,7 +27,7 @@ struct AccountLinkScreen<Content: View, Footer: View>: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.space24)
-                .padding(.top, Spacing.space32)
+                .padding(.top, topPadding)
                 .padding(.bottom, Spacing.space24)
             }
             .scrollBounceBehavior(.basedOnSize)

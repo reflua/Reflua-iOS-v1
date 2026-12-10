@@ -12,6 +12,7 @@ struct LoginView: View {
         AccountLinkScreen(
             title: "카카오톡 계정으로 시작해요",
             subtitle: "봇에 연결할 카카오톡 계정을 입력해 주세요.",
+            topPadding: Spacing.space32,
             onBack: onBack
         ) {
             VStack(spacing: 20) {
