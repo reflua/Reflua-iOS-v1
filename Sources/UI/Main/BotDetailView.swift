@@ -93,9 +93,11 @@ struct BotDetailView: View {
                     .foregroundStyle(Color.textPrimary)
                 RefluaChip(title: bot.statusTitle, horizontalPadding: Spacing.space8)
             }
-            Text(bot.summary)
-                .typography(.small)
-                .foregroundStyle(Color.textSecondary)
+            if !bot.summary.isEmpty {
+                Text(bot.summary)
+                    .typography(.small)
+                    .foregroundStyle(Color.textSecondary)
+            }
             Rectangle()
                 .fill(Color.borderDefault)
                 .frame(height: 1)

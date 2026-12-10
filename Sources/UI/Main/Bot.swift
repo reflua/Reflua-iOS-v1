@@ -10,9 +10,9 @@ enum BotLanguage: String, CaseIterable, Identifiable {
 
 struct Bot: Identifiable, Hashable {
     let id: String
-    let name: String
-    let summary: String
-    let language: BotLanguage
+    var name: String
+    var summary: String
+    var language: BotLanguage
     let lastRun: String
     var isRunning: Bool
 

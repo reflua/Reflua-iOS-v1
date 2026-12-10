@@ -22,7 +22,19 @@ struct BotCreationView: View {
     let onCreate: (BotDraft) -> Void
     let onCancel: () -> Void
 
-    @State private var draft = BotDraft()
+    @State private var draft: BotDraft
+
+    init(
+        defaultLanguage: BotLanguage = .javaScript,
+        onSelectTab: @escaping (MainTab) -> Void,
+        onCreate: @escaping (BotDraft) -> Void,
+        onCancel: @escaping () -> Void
+    ) {
+        self.onSelectTab = onSelectTab
+        self.onCreate = onCreate
+        self.onCancel = onCancel
+        _draft = State(initialValue: BotDraft(language: defaultLanguage))
+    }
 
     var body: some View {
         MainScreen(tab: .bots, onSelectTab: onSelectTab) {

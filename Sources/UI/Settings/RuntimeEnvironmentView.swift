@@ -8,7 +8,7 @@ struct RuntimeEnvironment {
         var id: BotLanguage { language }
     }
 
-    let defaultLanguage: BotLanguage
+    var defaultLanguage: BotLanguage
     let isServiceRunning: Bool
     let serviceDetail: String
     let runtimes: [Runtime]
