@@ -13,8 +13,11 @@ struct FileCreationSheet: View {
 
     @State private var kind = Kind.file
     @State private var name = ""
+    @FocusState private var isNameFocused: Bool
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    private var canCreate: Bool { !trimmedName.isEmpty && errorMessage == nil }
 
     private var errorMessage: String? {
         if trimmedName.contains("/") { return "이름에 /는 쓸 수 없어요." }
@@ -35,17 +38,22 @@ struct FileCreationSheet: View {
                     title: { $0.rawValue },
                     onSelect: { kind = $0 }
                 )
+                .keepsKeyboardOnTap()
                 FormTextField(label: "이름", placeholder: kind == .file ? "index.js" : "handlers", text: $name)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($isNameFocused)
+                    .submitLabel(.done)
+                    .onSubmit { if canCreate { onCreate(trimmedName, kind) } }
                 Text(errorMessage ?? "만들 위치: 프로젝트 / \(folder?.id.replacingOccurrences(of: "/", with: " / ") ?? "")")
                     .typography(.caption)
                     .foregroundStyle(errorMessage == nil ? Color.textSecondary : Color.statusError)
                 Button("만들기") { onCreate(trimmedName, kind) }
                     .buttonStyle(.refluaPrimary)
-                    .disabled(trimmedName.isEmpty || errorMessage != nil)
+                    .disabled(!canCreate)
             }
         }
+        .onAppear { isNameFocused = true }
     }
 }
 
