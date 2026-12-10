@@ -7,12 +7,13 @@ struct CodeEditorView: View {
     var suggestion: CompletionSuggestion?
     let onOpenFiles: () -> Void
     let onSave: (EditorDocument) -> Void
-    let onMore: () -> Void
+    let onOpenSimulator: () -> Void
     let onShowProblems: () -> Void
     let onAcceptSuggestion: () -> Void
 
     @Binding private var documents: [EditorDocument]
     @Binding private var selectedID: EditorDocument.ID?
+    @State private var isMorePresented = false
     @State private var isSearching: Bool
     @State private var query: String
     @State private var replacement: String
@@ -29,7 +30,7 @@ struct CodeEditorView: View {
         replacement: String = "",
         onOpenFiles: @escaping () -> Void = {},
         onSave: @escaping (EditorDocument) -> Void = { _ in },
-        onMore: @escaping () -> Void = {},
+        onOpenSimulator: @escaping () -> Void = {},
         onShowProblems: @escaping () -> Void = {},
         onAcceptSuggestion: @escaping () -> Void = {}
     ) {
@@ -39,7 +40,7 @@ struct CodeEditorView: View {
         self.suggestion = suggestion
         self.onOpenFiles = onOpenFiles
         self.onSave = onSave
-        self.onMore = onMore
+        self.onOpenSimulator = onOpenSimulator
         self.onShowProblems = onShowProblems
         self.onAcceptSuggestion = onAcceptSuggestion
         _documents = documents
@@ -71,6 +72,18 @@ struct CodeEditorView: View {
                 .padding(.bottom, Spacing.space16)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .confirmationDialog("더 보기", isPresented: $isMorePresented) {
+            Button("모두 저장") { documents.indices.forEach(save) }
+            if let selectedIndex {
+                let document = documents[selectedIndex]
+                Button(
+                    document.isModified ? "저장하지 않고 닫기" : "파일 닫기",
+                    role: document.isModified ? .destructive : nil
+                ) { close(document) }
+            }
+            Button("이벤트 시뮬레이터", action: onOpenSimulator)
         }
     }
 
@@ -98,9 +111,9 @@ struct CodeEditorView: View {
                 .buttonStyle(.refluaCompact(.ghost))
             Button("검색") { isSearching.toggle() }
                 .buttonStyle(.refluaCompact(.ghost))
-            Button("저장") { save() }
+            Button("저장") { selectedIndex.map(save) }
                 .buttonStyle(.refluaCompact(.primary))
-            Button("⋯", action: onMore)
+            Button("⋯") { isMorePresented = true }
                 .buttonStyle(.refluaCompact(.ghost))
                 .accessibilityLabel("더 보기")
         }
@@ -126,7 +139,7 @@ struct CodeEditorView: View {
         }
 
         CodeArea(
-            code: document.code,
+            code: codeBinding(document.id),
             query: isSearching ? query : "",
             problem: problem,
             suggestion: suggestion,
@@ -165,10 +178,19 @@ struct CodeEditorView: View {
         }
     }
 
-    private func save() {
-        guard let selectedIndex else { return }
-        documents[selectedIndex].isModified = false
-        onSave(documents[selectedIndex])
+    private func save(at index: Int) {
+        documents[index].isModified = false
+        onSave(documents[index])
+    }
+
+    private func codeBinding(_ id: EditorDocument.ID) -> Binding<String> {
+        Binding {
+            documents.first { $0.id == id }?.code ?? ""
+        } set: { code in
+            guard let index = documents.firstIndex(where: { $0.id == id }), documents[index].code != code else { return }
+            documents[index].code = code
+            documents[index].isModified = true
+        }
     }
 
     private func replace(all: Bool) {

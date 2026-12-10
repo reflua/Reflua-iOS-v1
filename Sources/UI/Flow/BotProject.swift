@@ -5,6 +5,8 @@ struct BotProject {
     var files: [ProjectFile] = []
     var documents: [EditorDocument] = []
     var selectedDocumentID: EditorDocument.ID?
+    /// 저장한 파일 내용. 탭을 닫았다가 다시 열 때 쓴다.
+    var savedCode: [ProjectFile.ID: String] = [:]
     var logs: [LogEntry] = []
     var events: [BotEvent] = []
     var eventSummary = EventSummary(received: 0, handled: 0, failed: 0)
@@ -61,7 +63,11 @@ extension BotProject {
         if !documents.contains(where: { $0.id == file.id }) {
             let sample = EditorDocument.samples().first { $0.path == file.id }
             let language = file.detail.components(separatedBy: " · ").first ?? ""
-            documents.append(sample ?? EditorDocument(path: file.id, language: language, code: ""))
+            documents.append(EditorDocument(
+                path: file.id,
+                language: sample?.language ?? language,
+                code: savedCode[file.id] ?? sample?.code ?? ""
+            ))
         }
         selectedDocumentID = file.id
     }
@@ -84,6 +90,8 @@ extension BotProject {
         guard let destination = files.firstIndex(where: { $0.id == folder.id }) else { return }
         files[destination].children?.append(ProjectFile(id: newID, name: file.name, detail: file.detail))
 
+        savedCode[newID] = savedCode.removeValue(forKey: file.id)
+            ?? EditorDocument.samples().first { $0.path == file.id }?.code
         documents = documents.map { document in
             guard document.path == file.id else { return document }
             return EditorDocument(
