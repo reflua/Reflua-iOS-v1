@@ -18,6 +18,7 @@ struct Typography {
 
     static let h2 = Typography(size: 32, weight: .bold, lineHeight: 1.4, letterSpacing: -0.015, relativeTo: .largeTitle)
     static let h3 = Typography(size: 24, weight: .semiBold, lineHeight: 1.4, letterSpacing: -0.01, relativeTo: .title2)
+    static let title = Typography(size: 20, weight: .semiBold, lineHeight: 1.4, letterSpacing: 0, relativeTo: .title3)
     static let body1 = Typography(size: 18, weight: .regular, lineHeight: 1.4, letterSpacing: -0.01, relativeTo: .body)
     static let large = Typography(size: 16, weight: .medium, lineHeight: 1.4, letterSpacing: -0.01, relativeTo: .callout)
     static let body2 = Typography(size: 16, weight: .regular, lineHeight: 1.4, letterSpacing: -0.005, relativeTo: .callout)

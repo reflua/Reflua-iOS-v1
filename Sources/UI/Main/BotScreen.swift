@@ -26,7 +26,7 @@ struct BotScreen<Content: View>: View {
 
     var body: some View {
         BottomNavigationScreen(tab: .bots, onSelectTab: actions.onSelectMainTab) {
-            BackTitleBar(title: botName, onBack: actions.onBack)
+            BackTitleBar(title: botName, weight: tab == .code ? .medium : .bold, onBack: actions.onBack)
             tabBar
 
             content
@@ -68,6 +68,7 @@ struct BotScreen<Content: View>: View {
 
 struct BackTitleBar: View {
     let title: String
+    var weight = PretendardWeight.medium
     let onBack: () -> Void
 
     var body: some View {
@@ -80,7 +81,7 @@ struct BackTitleBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("뒤로 가기")
 
-            MainTitle(title: title)
+            MainTitle(title: title, weight: weight)
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
