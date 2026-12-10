@@ -3,10 +3,10 @@ name: iOS CI
 on:
   pull_request:
     branches:
-      - main
+      - dev
   push:
     branches:
-      - main
+      - dev
 
 permissions:
   contents: read
