@@ -12,7 +12,8 @@ struct BotError: Identifiable {
 /// 선택한 오류는 자세히, 나머지는 목록으로 보여 준다.
 struct ErrorLogView: View {
     let botName: String
-    let error: BotError
+    /// 기록된 오류가 없으면 `nil`이다.
+    let error: BotError?
     let previousErrors: [BotError]
     let actions: BotScreenActions
     var onSelectSection: (ConsoleSection) -> Void = { _ in }
@@ -21,7 +22,13 @@ struct ErrorLogView: View {
 
     var body: some View {
         ConsoleScreen(botName: botName, section: .errors, actions: actions, onSelectSection: onSelectSection) {
-            detailCard
+            if let error {
+                detailCard(error)
+            } else {
+                Text("기록된 오류가 없어요.")
+                    .typography(.small)
+                    .foregroundStyle(Color.textTertiary)
+            }
 
             if !previousErrors.isEmpty {
                 Text("이전 오류")
@@ -31,12 +38,14 @@ struct ErrorLogView: View {
                 previousList
             }
         } footer: {
-            Button("오류 위치로 이동") { onOpenLocation(error) }
-                .buttonStyle(.refluaPrimary)
+            if let error {
+                Button("오류 위치로 이동") { onOpenLocation(error) }
+                    .buttonStyle(.refluaPrimary)
+            }
         }
     }
 
-    private var detailCard: some View {
+    private func detailCard(_ error: BotError) -> some View {
         VStack(alignment: .leading, spacing: Spacing.space8) {
             HStack {
                 Text(error.name)
