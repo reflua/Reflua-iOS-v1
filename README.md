@@ -19,7 +19,7 @@ open Reflua.xcworkspace
 
 ## CI
 
-GitHub Actions는 `main` 대상 PR과 `main` 브랜치 푸시에서 Tuist 프로젝트를 생성하고 iOS Simulator용 Debug 빌드를 실행합니다. 현재 저장소에는 테스트 타깃이 없어 CI는 빌드까지 확인합니다.
+GitHub Actions는 `dev` 대상 PR과 `dev` 브랜치 푸시에서 Tuist 프로젝트를 생성하고 iOS Simulator용 Debug 빌드를 실행합니다. 현재 저장소에는 테스트 타깃이 없어 CI는 빌드까지 확인합니다.
 
 ## GitHub 작업 흐름
 
