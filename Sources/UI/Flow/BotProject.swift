@@ -79,16 +79,52 @@ extension BotProject {
     }
 }
 
+// MARK: - 파일
+
 extension BotProject {
-    /// 같은 이름의 파일이 있는 폴더로는 옮기지 않는다.
-    mutating func move(_ file: ProjectFile, to folder: ProjectFile) {
-        let newID = "\(folder.id)/\(file.name)"
-        guard let index = files.firstIndex(where: { $0.id == folder.id }),
-              files[index].children?.contains(where: { $0.id == newID }) == false else { return }
+    /// 폴더 안의 항목. 폴더가 nil이면 최상위 항목이다.
+    func items(in folder: ProjectFile?) -> [ProjectFile] {
+        guard let folder else { return files }
+        return Self.find(folder.id, in: files)?.children ?? []
+    }
+
+    /// 같은 이름의 항목이 있으면 만들지 않고 nil을 돌려준다.
+    @discardableResult
+    mutating func addFile(named name: String, code: String = "", to folder: ProjectFile? = nil) -> ProjectFile? {
+        let size = Int64(code.utf8.count).formatted(.byteCount(style: .file))
+        let file = ProjectFile(
+            id: Self.path(name, in: folder),
+            name: name,
+            detail: "\(ProjectFile.language(ofFileNamed: name)) · \(size)"
+        )
+        guard add(file, to: folder) else { return nil }
+        savedCode[file.id] = code
+        return file
+    }
+
+    mutating func addFolder(named name: String, to folder: ProjectFile?) {
+        add(ProjectFile(id: Self.path(name, in: folder), name: name, detail: "0개 항목", children: []), to: folder)
+    }
+
+    /// 폴더를 지우면 안에 있는 파일도 함께 지운다.
+    mutating func delete(_ file: ProjectFile) {
+        func isDeleted(_ path: String) -> Bool { path == file.id || path.hasPrefix(file.id + "/") }
 
         files = Self.removing(file.id, from: files)
-        guard let destination = files.firstIndex(where: { $0.id == folder.id }) else { return }
-        files[destination].children?.append(ProjectFile(id: newID, name: file.name, detail: file.detail))
+        documents.removeAll { isDeleted($0.path) }
+        savedCode = savedCode.filter { !isDeleted($0.key) }
+        if let selectedDocumentID, isDeleted(selectedDocumentID) {
+            self.selectedDocumentID = documents.first?.id
+        }
+    }
+
+    /// 같은 이름의 파일이 있는 폴더로는 옮기지 않는다.
+    mutating func move(_ file: ProjectFile, to folder: ProjectFile) {
+        let newID = Self.path(file.name, in: folder)
+        guard !items(in: folder).contains(where: { $0.id == newID }) else { return }
+
+        files = Self.removing(file.id, from: files)
+        add(ProjectFile(id: newID, name: file.name, detail: file.detail), to: folder)
 
         savedCode[newID] = savedCode.removeValue(forKey: file.id)
             ?? EditorDocument.samples().first { $0.path == file.id }?.code
@@ -104,10 +140,49 @@ extension BotProject {
         if selectedDocumentID == file.id { selectedDocumentID = newID }
     }
 
+    @discardableResult
+    private mutating func add(_ file: ProjectFile, to folder: ProjectFile?) -> Bool {
+        guard !items(in: folder).contains(where: { $0.name == file.name }) else { return false }
+        if let folder {
+            files = Self.updatingChildren(of: folder.id, in: files) { $0 + [file] }
+        } else {
+            files.append(file)
+        }
+        return true
+    }
+
+    private static func path(_ name: String, in folder: ProjectFile?) -> String {
+        folder.map { "\($0.id)/\(name)" } ?? name
+    }
+
+    private static func find(_ id: ProjectFile.ID, in files: [ProjectFile]) -> ProjectFile? {
+        for file in files {
+            if file.id == id { return file }
+            if let found = find(id, in: file.children ?? []) { return found }
+        }
+        return nil
+    }
+
     private static func removing(_ id: ProjectFile.ID, from files: [ProjectFile]) -> [ProjectFile] {
-        files.filter { $0.id != id }.map { file in
+        guard let slash = id.lastIndex(of: "/") else { return files.filter { $0.id != id } }
+        return updatingChildren(of: String(id[..<slash]), in: files) { $0.filter { $0.id != id } }
+    }
+
+    private static func updatingChildren(
+        of folderID: ProjectFile.ID,
+        in files: [ProjectFile],
+        change: ([ProjectFile]) -> [ProjectFile]
+    ) -> [ProjectFile] {
+        files.map { file in
+            guard let children = file.children else { return file }
             var file = file
-            file.children = file.children.map { removing(id, from: $0) }
+            if file.id == folderID {
+                let newChildren = change(children)
+                file.children = newChildren
+                file.detail = "\(newChildren.count)개 항목"
+            } else {
+                file.children = updatingChildren(of: folderID, in: children, change: change)
+            }
             return file
         }
     }
