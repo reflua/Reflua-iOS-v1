@@ -18,9 +18,9 @@ struct CompletionSuggestion {
     let line: Int
 }
 
-/// 줄 번호가 있는 코드 표시 영역. 가로와 세로로 스크롤한다.
+/// 줄 번호가 있는 코드 입력 영역. 가로와 세로로 스크롤한다.
 struct CodeArea: View {
-    let code: String
+    @Binding var code: String
     var query = ""
     var problem: EditorProblem?
     var suggestion: CompletionSuggestion?
@@ -30,50 +30,28 @@ struct CodeArea: View {
     @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var numberWidth: CGFloat = 26
 
-    private var font: Font { .custom(Font.codeFontName, fixedSize: fontSize) }
-
     var body: some View {
         GeometryReader { area in
-            ScrollView([.horizontal, .vertical]) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(code.components(separatedBy: "\n").enumerated()), id: \.offset) { index, line in
-                        row(number: index + 1, line: line)
-                    }
+            CodeTextView(
+                code: $code,
+                style: CodeTextView.Style(
+                    fontSize: fontSize,
+                    rowHeight: rowHeight,
+                    numberWidth: numberWidth,
+                    query: query,
+                    errorLine: problem?.line,
+                    errorText: problem?.underlinedText,
+                    suggestionLine: suggestion?.line
+                )
+            )
+            .overlay(alignment: .topLeading) {
+                if let suggestion {
+                    suggestionPopup(suggestion, width: area.size.width - 48)
                 }
-                .fixedSize(horizontal: true, vertical: false)
-                .frame(minWidth: area.size.width - Spacing.space16, alignment: .leading)
-                .padding(Spacing.space8)
-                .overlay(alignment: .topLeading) {
-                    if let suggestion {
-                        suggestionPopup(suggestion, width: area.size.width - 48)
-                    }
-                }
-                .frame(minHeight: area.size.height, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
-            .defaultScrollAnchor(.topLeading)
         }
         .background(Color.codeBackground)
         .clipShape(RoundedRectangle(cornerRadius: Radius.radius12))
-    }
-
-    private func row(number: Int, line: String) -> some View {
-        let isHighlighted = number == problem?.line
-            || number == suggestion?.line
-            || (!query.isEmpty && line.contains(query))
-        let errorText = number == problem?.line ? problem?.underlinedText : nil
-
-        return HStack(spacing: Spacing.space8) {
-            Text(verbatim: "\(number)")
-                .foregroundStyle(Color.textTertiary)
-                .frame(width: numberWidth, alignment: .trailing)
-                .accessibilityHidden(true)
-            Text(CodeHighlighter.highlight(line, query: query, errorText: errorText))
-        }
-        .font(font)
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, minHeight: rowHeight, maxHeight: rowHeight, alignment: .leading)
-        .background(isHighlighted ? Color.codeSelection : .clear)
     }
 
     private func suggestionPopup(_ suggestion: CompletionSuggestion, width: CGFloat) -> some View {
@@ -110,7 +88,8 @@ struct CodeArea: View {
 }
 
 #Preview {
-    CodeArea(code: EditorDocument.sampleCode)
+    @Previewable @State var code = EditorDocument.sampleCode
+    CodeArea(code: $code)
         .frame(height: 340)
         .padding(Spacing.space24)
 }

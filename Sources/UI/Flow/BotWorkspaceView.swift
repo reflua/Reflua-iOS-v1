@@ -17,7 +17,9 @@ struct BotWorkspaceView: View {
                 documents: $model.project.documents,
                 selectedID: $model.project.selectedDocumentID,
                 actions: actions,
-                onOpenFiles: { model.path.append(.files) }
+                onOpenFiles: { model.path.append(.files) },
+                onSave: { model.project.savedCode[$0.path] = $0.code },
+                onOpenSimulator: { model.path.append(.simulator) }
             )
         case .console:
             console
