@@ -11,7 +11,10 @@ struct MainFlowView: View {
     var body: some View {
         switch tab {
         case .home:
-            HomeView(summary: summary, onSelectTab: select)
+            HomeView(summary: summary, onSelectTab: select) {
+                model.path = []
+                tab = .bots
+            }
         case .worker:
             WorkerView(
                 worker: summary.worker,
@@ -55,8 +58,9 @@ struct MainFlowView: View {
         )
     }
 
+    /// 다른 탭에서 돌아오면 보던 화면을 이어서 보여 주고, 봇 탭을 다시 누르면 목록으로 돌아간다.
     private func select(_ newTab: MainTab) {
-        if newTab == .bots { model.path = [] }
+        if newTab == .bots, tab == .bots { model.path = [] }
         tab = newTab
     }
 
