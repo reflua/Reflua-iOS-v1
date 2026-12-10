@@ -23,9 +23,10 @@ struct UserFilterView: View {
     let blockedUsers: [FilteredUser]
     let actions: BotScreenActions
     let onRemove: (FilteredUser) -> Void
-    let onAdd: () -> Void
+    let onAdd: (FilteredUser) -> Void
 
     @State private var query = ""
+    @State private var isAddPresented = false
 
     var body: some View {
         SettingScreen(
@@ -47,16 +48,26 @@ struct UserFilterView: View {
             }
         } footer: {
             if mode != .everyone {
-                Button("사용자 추가", action: onAdd)
+                Button("사용자 추가") { isAddPresented = true }
                     .buttonStyle(.refluaOutline)
+            }
+        }
+        .sheet(isPresented: $isAddPresented) {
+            UserAddSheet(mode: mode) { id in
+                listedUsers.contains { $0.id == id }
+            } onAdd: { user in
+                isAddPresented = false
+                query = ""
+                onAdd(user)
             }
         }
     }
 
+    private var listedUsers: [FilteredUser] { mode == .allowList ? allowedUsers : blockedUsers }
+
     private var users: [FilteredUser] {
-        let users = mode == .allowList ? allowedUsers : blockedUsers
-        guard !query.isEmpty else { return users }
-        return users.filter {
+        guard !query.isEmpty else { return listedUsers }
+        return listedUsers.filter {
             $0.name.localizedCaseInsensitiveContains(query) || $0.id.localizedCaseInsensitiveContains(query)
         }
     }
@@ -94,6 +105,6 @@ struct UserFilterView: View {
         blockedUsers: FilteredUser.blockedSamples,
         actions: BotScreenActions(),
         onRemove: { _ in },
-        onAdd: {}
+        onAdd: { _ in }
     )
 }
