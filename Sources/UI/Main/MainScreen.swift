@@ -15,15 +15,22 @@ struct BottomNavigationScreen<Content: View>: View {
 
             if !isKeyboardVisible {
                 BottomNavigation(selection: tab, onSelect: onSelectTab)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .background(Color.bgPage)
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-            isKeyboardVisible = true
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
+            setKeyboardVisible(true, notification)
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            isKeyboardVisible = false
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { notification in
+            setKeyboardVisible(false, notification)
         }
+    }
+
+    /// 키보드와 같은 속도로 내비게이션을 움직인다.
+    private func setKeyboardVisible(_ isVisible: Bool, _ notification: Notification) {
+        let duration = notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+        withAnimation(.easeOut(duration: duration)) { isKeyboardVisible = isVisible }
     }
 }
 

@@ -23,6 +23,7 @@ struct ConsoleView: View {
     @State private var isExportFailed = false
     @State private var resetsAfterExport = false
     @State private var exportDocument: LogDocument?
+    @FocusState private var isSearchFocused: Bool
 
     init(
         botName: String,
@@ -130,7 +131,10 @@ struct ConsoleView: View {
                     .foregroundStyle(Color.textTertiary)
             }
             Spacer(minLength: 0)
-            toolbarButton("검색", color: .bgBrand) { isSearching = true }
+            toolbarButton("검색", color: .bgBrand) {
+                isSearching = true
+                isSearchFocused = true
+            }
             toolbarButton("내보내기", color: .bgBrand) {
                 resetsAfterExport = false
                 presentExporter()
@@ -169,6 +173,8 @@ struct ConsoleView: View {
                 .tint(Color.bgBrand)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($isSearchFocused)
             toolbarButton(query.isEmpty ? "닫기" : "지우기", color: .textTertiary) {
                 if query.isEmpty {
                     isSearching = false
@@ -181,6 +187,7 @@ struct ConsoleView: View {
         .padding(.horizontal, Spacing.space16)
         .frame(minHeight: 52)
         .background(Color.bgBrandSubtle, in: RoundedRectangle(cornerRadius: Radius.radius12))
+        .keepsKeyboardOnTap()
 
         HStack(spacing: Spacing.space8) {
             filterChip("전체", isSelected: levels.isEmpty) { levels = [] }

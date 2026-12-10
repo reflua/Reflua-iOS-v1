@@ -7,13 +7,22 @@ struct EditorSearchPanel: View {
     let onReplaceOne: () -> Void
     let onReplaceAll: () -> Void
 
+    @FocusState private var focus: Field?
+
+    private enum Field { case query, replacement }
+
     var body: some View {
         VStack(spacing: Spacing.space8) {
             field("찾기", text: $query) {
                 Text("\(min(1, matchCount)) / \(matchCount)")
                     .accessibilityLabel("일치 \(matchCount)개")
             }
+            .focused($focus, equals: .query)
+            .submitLabel(.next)
+            .onSubmit { focus = .replacement }
             field("바꾸기", text: $replacement) { EmptyView() }
+                .focused($focus, equals: .replacement)
+                .submitLabel(.done)
 
             HStack(spacing: Spacing.space8) {
                 Button("하나 바꾸기", action: onReplaceOne)
@@ -23,6 +32,8 @@ struct EditorSearchPanel: View {
             }
             .disabled(matchCount == 0)
         }
+        .keepsKeyboardOnTap()
+        .onAppear { if query.isEmpty { focus = .query } }
     }
 
     private func field(_ label: String, text: Binding<String>, @ViewBuilder trailing: () -> some View) -> some View {

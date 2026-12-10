@@ -44,6 +44,7 @@ extension HomeSummary {
 struct HomeView: View {
     let summary: HomeSummary
     let onSelectTab: (MainTab) -> Void
+    let onOpenBots: () -> Void
 
     var body: some View {
         MainScreen(tab: .home, onSelectTab: onSelectTab) {
@@ -75,7 +76,7 @@ struct HomeView: View {
 
                     activityCard
 
-                    Button("내 봇 보기") { onSelectTab(.bots) }
+                    Button("내 봇 보기", action: onOpenBots)
                         .buttonStyle(.refluaPrimary)
                 }
                 .padding(.horizontal, Spacing.space24)
@@ -137,5 +138,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView(summary: .sample) { _ in }
+    HomeView(summary: .sample, onSelectTab: { _ in }, onOpenBots: {})
 }

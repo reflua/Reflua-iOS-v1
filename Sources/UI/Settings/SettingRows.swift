@@ -222,6 +222,7 @@ struct SettingSearchField: View {
                 .tint(Color.bgBrand)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .submitLabel(.search)
             if !text.isEmpty {
                 SettingTextButton(title: "지우기", color: .textTertiary) { text = "" }
             }
@@ -229,5 +230,6 @@ struct SettingSearchField: View {
         .padding(.horizontal, Spacing.space16)
         .frame(minHeight: 52)
         .background(Color.bgBrandSubtle, in: RoundedRectangle(cornerRadius: Radius.radius12))
+        .keepsKeyboardOnTap()
     }
 }

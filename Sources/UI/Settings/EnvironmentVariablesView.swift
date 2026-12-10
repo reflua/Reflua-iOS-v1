@@ -64,7 +64,11 @@ struct EnvironmentVariablesView: View {
             EmptyView()
         }
         .sheet(isPresented: $isAddPresented) {
-            EnvironmentVariableSheet { variable in
+            // 비밀 값은 다시 볼 수 없어서 같은 이름으로 추가해 바꾼다.
+            EnvironmentVariableSheet(
+                unavailableNames: Set(variables.filter { !$0.isSecret }.map(\.name)),
+                replaceableNames: Set(variables.filter(\.isSecret).map(\.name))
+            ) { variable in
                 isAddPresented = false
                 onAdd(variable)
             }

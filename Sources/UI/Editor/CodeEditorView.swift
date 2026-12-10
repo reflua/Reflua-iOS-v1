@@ -147,6 +147,7 @@ struct CodeEditorView: View {
         )
         .id(document.id)
         .frame(height: codeHeight(hasProblem: problem != nil))
+        .keepsKeyboardOnTap()
 
         Text("\(document.language) · UTF-8 · 들여쓰기 2칸")
             .typography(.caption)
