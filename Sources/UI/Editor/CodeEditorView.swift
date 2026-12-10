@@ -11,15 +11,16 @@ struct CodeEditorView: View {
     let onShowProblems: () -> Void
     let onAcceptSuggestion: () -> Void
 
-    @State private var documents: [EditorDocument]
-    @State private var selectedID: EditorDocument.ID?
+    @Binding private var documents: [EditorDocument]
+    @Binding private var selectedID: EditorDocument.ID?
     @State private var isSearching: Bool
     @State private var query: String
     @State private var replacement: String
 
     init(
         botName: String,
-        documents: [EditorDocument],
+        documents: Binding<[EditorDocument]>,
+        selectedID: Binding<EditorDocument.ID?>,
         actions: BotScreenActions,
         problems: [EditorProblem] = [],
         suggestion: CompletionSuggestion? = nil,
@@ -41,8 +42,8 @@ struct CodeEditorView: View {
         self.onMore = onMore
         self.onShowProblems = onShowProblems
         self.onAcceptSuggestion = onAcceptSuggestion
-        _documents = State(initialValue: documents)
-        _selectedID = State(initialValue: documents.first?.id)
+        _documents = documents
+        _selectedID = selectedID
         _isSearching = State(initialValue: isSearching)
         _query = State(initialValue: query)
         _replacement = State(initialValue: replacement)
@@ -221,13 +222,21 @@ private struct EditorFileTab: View {
 }
 
 #Preview("기본") {
-    CodeEditorView(botName: "날씨 알림 봇", documents: EditorDocument.samples(), actions: BotScreenActions())
+    @Previewable @State var documents = EditorDocument.samples()
+    @Previewable @State var selectedID: EditorDocument.ID? = "src/index.js"
+    CodeEditorView(
+        botName: "날씨 알림 봇",
+        documents: $documents,
+        selectedID: $selectedID,
+        actions: BotScreenActions()
+    )
 }
 
 #Preview("검색") {
     CodeEditorView(
         botName: "날씨 알림 봇",
-        documents: EditorDocument.samples(),
+        documents: .constant(EditorDocument.samples()),
+        selectedID: .constant("src/index.js"),
         actions: BotScreenActions(),
         isSearching: true,
         query: "forecast",
@@ -238,10 +247,11 @@ private struct EditorFileTab: View {
 #Preview("자동 완성") {
     CodeEditorView(
         botName: "날씨 알림 봇",
-        documents: EditorDocument.samples(
+        documents: .constant(EditorDocument.samples(
             indexCode: EditorDocument.sampleCode.replacingOccurrences(of: "reply(forecast);", with: "rep"),
             isModified: true
-        ),
+        )),
+        selectedID: .constant("src/index.js"),
         actions: BotScreenActions(),
         suggestion: .sample
     )
@@ -250,9 +260,10 @@ private struct EditorFileTab: View {
 #Preview("오류") {
     CodeEditorView(
         botName: "날씨 알림 봇",
-        documents: EditorDocument.samples(
+        documents: .constant(EditorDocument.samples(
             indexCode: EditorDocument.sampleCode.replacingOccurrences(of: "forecast);", with: "forecast;")
-        ),
+        )),
+        selectedID: .constant("src/index.js"),
         actions: BotScreenActions(),
         problems: [.sample]
     )
