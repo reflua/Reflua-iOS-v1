@@ -6,6 +6,7 @@ enum Spacing {
     static let space12: CGFloat = 12
     static let space16: CGFloat = 16
     static let space24: CGFloat = 24
+    static let space32: CGFloat = 32
 }
 
 enum Radius {
