@@ -35,6 +35,7 @@ struct AccountLinkScreen<Content: View, Footer: View>: View {
 
             footer
                 .padding(.horizontal, Spacing.space24)
+                .padding(.top, Spacing.space8)
                 .padding(.bottom, 10)
         }
         .background(Color.bgPage)
