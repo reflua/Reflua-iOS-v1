@@ -26,6 +26,7 @@ struct RefluaTextField: View {
                 .background(Color.bgBrandSubtle, in: RoundedRectangle(cornerRadius: Radius.radius12))
                 .contentShape(Rectangle())
                 .onTapGesture { isFocused = true }
+                .keepsKeyboardOnTap()
         }
     }
 

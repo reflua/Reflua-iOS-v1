@@ -19,6 +19,7 @@ struct FormField<Content: View>: View {
                 .padding(.horizontal, Spacing.space16)
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                 .background(Color.bgBrandSubtle, in: RoundedRectangle(cornerRadius: Radius.radius12))
+                .keepsKeyboardOnTap()
         }
     }
 }

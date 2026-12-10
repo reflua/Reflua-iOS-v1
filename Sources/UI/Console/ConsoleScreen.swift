@@ -33,6 +33,7 @@ struct ConsoleScreen<Content: View, Footer: View>: View {
                     .padding(.bottom, Spacing.space16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
 
                 footer
                     .padding(.horizontal, Spacing.space24)
