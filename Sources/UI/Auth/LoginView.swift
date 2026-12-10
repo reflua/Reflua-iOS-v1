@@ -7,6 +7,9 @@ struct LoginView: View {
 
     @State private var email = ""
     @State private var password = ""
+    @FocusState private var focus: Field?
+
+    private enum Field { case email, password }
 
     var body: some View {
         AccountLinkScreen(
@@ -21,8 +24,14 @@ struct LoginView: View {
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focus, equals: .email)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .password }
                 RefluaTextField(label: "비밀번호", placeholder: "비밀번호를 입력해 주세요", text: $password, isSecure: true)
                     .textContentType(.password)
+                    .focused($focus, equals: .password)
+                    .submitLabel(.go)
+                    .onSubmit(logIn)
             }
             .padding(.top, 55)
 
@@ -38,12 +47,15 @@ struct LoginView: View {
                         .foregroundStyle(Color.codeError)
                         .padding(.leading, Spacing.space4)
                 }
-                Button(hasFailed ? "다시 로그인" : "로그인") {
-                    onLogin(email, password)
-                }
+                Button(hasFailed ? "다시 로그인" : "로그인", action: logIn)
                 .buttonStyle(.refluaPrimary)
             }
         }
+    }
+
+    private func logIn() {
+        focus = nil
+        onLogin(email, password)
     }
 
     private var guide: some View {

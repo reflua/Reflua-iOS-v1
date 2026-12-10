@@ -21,6 +21,7 @@ struct EventSimulatorView: View {
     let onRun: (SimulatedEvent) -> Void
 
     @State private var event: SimulatedEvent
+    @FocusState private var isMessageFocused: Bool
 
     init(
         event: SimulatedEvent,
@@ -49,7 +50,11 @@ struct EventSimulatorView: View {
             )
             FormPicker(label: "채팅방", options: rooms, title: { $0 }, selection: $event.room)
             FormTextField(label: "보낸 사람", text: $event.sender)
+                .submitLabel(.next)
+                .onSubmit { isMessageFocused = true }
             FormTextField(label: "메시지", text: $event.message)
+                .focused($isMessageFocused)
+                .submitLabel(.done)
             SettingToggle(
                 title: "단체 채팅방으로 보내기",
                 detail: "그룹 채팅방 이벤트로 시험해요.",

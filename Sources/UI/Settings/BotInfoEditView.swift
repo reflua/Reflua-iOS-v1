@@ -24,6 +24,7 @@ struct BotInfoEditView: View {
     let onSave: (BotProfile) -> Void
 
     @State private var profile: BotProfile
+    @FocusState private var isSummaryFocused: Bool
 
     init(profile: BotProfile, actions: BotScreenActions, onSave: @escaping (BotProfile) -> Void) {
         self.actions = actions
@@ -42,6 +43,8 @@ struct BotInfoEditView: View {
             FormField(label: "프로젝트명") {
                 TextField("프로젝트명", text: $profile.name)
                     .tint(Color.bgBrand)
+                    .submitLabel(.next)
+                    .onSubmit { isSummaryFocused = true }
                     .onChange(of: profile.name) { _, name in
                         if name.count > BotProfile.nameLimit {
                             profile.name = String(name.prefix(BotProfile.nameLimit))
@@ -53,6 +56,7 @@ struct BotInfoEditView: View {
             FormField(label: "설명") {
                 TextField("설명", text: $profile.summary, axis: .vertical)
                     .tint(Color.bgBrand)
+                    .focused($isSummaryFocused)
                     .frame(minHeight: 72, alignment: .top)
                     .padding(.vertical, Spacing.space16)
             }

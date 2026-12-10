@@ -23,6 +23,9 @@ struct BotCreationView: View {
     let onCancel: () -> Void
 
     @State private var draft: BotDraft
+    @FocusState private var focus: Field?
+
+    private enum Field { case name, summary }
 
     init(
         defaultLanguage: BotLanguage = .javaScript,
@@ -43,7 +46,12 @@ struct BotCreationView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.space16) {
                     CompactTextField(label: "프로젝트 이름", placeholder: "봇 이름을 입력해 주세요", text: $draft.name)
+                        .focused($focus, equals: .name)
+                        .submitLabel(.next)
+                        .onSubmit { focus = .summary }
                     CompactTextField(label: "설명", placeholder: "봇의 역할을 입력해 주세요", text: $draft.summary)
+                        .focused($focus, equals: .summary)
+                        .submitLabel(.done)
 
                     fieldGroup("실행 언어") {
                         HStack(spacing: Spacing.space8) {
