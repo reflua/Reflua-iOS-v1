@@ -2,15 +2,16 @@ import SwiftUI
 
 struct RefluaChip: View {
     let title: String
+    var isHighlighted = true
     var horizontalPadding: CGFloat = Spacing.space12
 
     var body: some View {
         Text(title)
             .typography(.caption)
-            .foregroundStyle(Color.textBrand)
+            .foregroundStyle(isHighlighted ? Color.textBrand : Color.textSecondary)
             .padding(.horizontal, horizontalPadding)
             .frame(minHeight: 28)
-            .background(Color.bgBrandMuted, in: Capsule())
+            .background(isHighlighted ? Color.bgBrandMuted : Color.bgMuted, in: Capsule())
     }
 }
 
