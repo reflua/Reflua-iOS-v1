@@ -8,6 +8,14 @@ struct BotFlowView: View {
 
     @State private var isMorePresented = false
     @State private var menuFile: ProjectFile?
+    @State private var deletingFile: ProjectFile?
+    @State private var creation: FileCreationTarget?
+    @State private var isImportFailed = false
+
+    private struct FileCreationTarget: Identifiable {
+        let folder: ProjectFile?
+        var id: String { folder?.id ?? "" }
+    }
 
     var body: some View {
         NavigationStack(path: $model.path) {
@@ -62,6 +70,11 @@ struct BotFlowView: View {
                 onPick: importFile,
                 onCancel: { model.pop() }
             )
+            .alert("파일을 가져오지 못했어요", isPresented: $isImportFailed) {
+                Button("확인") {}
+            } message: {
+                Text("같은 이름의 파일이 있거나 텍스트 파일이 아니에요.")
+            }
         case .fileMove(let file):
             fileMove(file)
         case .setting(let item):
@@ -123,23 +136,62 @@ struct BotFlowView: View {
             botName: model.bot.name,
             files: model.project.files,
             actions: actions,
-            onCreate: {},
+            onCreate: { creation = FileCreationTarget(folder: nil) },
             onImport: { model.path.append(.fileImport) },
             onOpen: { file in
                 model.project.open(file)
                 model.openWorkspace(.code)
             },
-            onShowMenu: { file in
-                if !file.isFolder { menuFile = file }
-            }
+            onShowMenu: { menuFile = $0 }
         )
         .confirmationDialog(
             menuFile?.name ?? "",
-            isPresented: Binding(get: { menuFile != nil }, set: { if !$0 { menuFile = nil } }),
+            isPresented: isPresented($menuFile),
             titleVisibility: .visible,
             presenting: menuFile
         ) { file in
-            Button("다른 폴더로 이동") { model.path.append(.fileMove(file)) }
+            if file.isFolder {
+                Button("이 폴더에 새로 만들기") { creation = FileCreationTarget(folder: file) }
+            } else {
+                Button("다른 폴더로 이동") { model.path.append(.fileMove(file)) }
+            }
+            Button("삭제", role: .destructive) { deletingFile = file }
+        }
+        .alert(
+            "\(deletingFile?.name ?? "") 항목을 삭제할까요?",
+            isPresented: isPresented($deletingFile),
+            presenting: deletingFile
+        ) { file in
+            Button("취소", role: .cancel) {}
+            Button("삭제", role: .destructive) { model.project.delete(file) }
+        } message: { file in
+            Text(file.isFolder ? "폴더 안의 파일도 함께 삭제돼요." : "삭제한 파일은 되돌릴 수 없어요.")
+        }
+        .sheet(item: $creation) { target in
+            FileCreationSheet(
+                folder: target.folder,
+                isNameTaken: { name in model.project.items(in: target.folder).contains { $0.name == name } },
+                onCreate: { name, kind in
+                    creation = nil
+                    create(name, kind: kind, in: target.folder)
+                }
+            )
+        }
+    }
+
+    private func isPresented(_ item: Binding<ProjectFile?>) -> Binding<Bool> {
+        Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+    }
+
+    /// 새 파일은 바로 편집기에서 연다.
+    private func create(_ name: String, kind: FileCreationSheet.Kind, in folder: ProjectFile?) {
+        switch kind {
+        case .file:
+            guard let file = model.project.addFile(named: name, to: folder) else { return }
+            model.project.open(file)
+            model.openWorkspace(.code)
+        case .folder:
+            model.project.addFolder(named: name, to: folder)
         }
     }
 
@@ -147,24 +199,33 @@ struct BotFlowView: View {
         FileMoveView(
             botName: model.bot.name,
             file: file,
-            currentFolder: file.id.contains("/") ? String(file.id.prefix { $0 != "/" }) : "",
+            currentFolder: file.id.split(separator: "/").dropLast().joined(separator: " / "),
             folders: model.project.files.filter(\.isFolder),
             actions: actions,
             onOpenFolder: { folder in
                 model.project.move(file, to: folder)
                 model.pop()
             },
-            onShowMenu: { _ in },
             onCancel: { model.pop() }
         )
     }
 
     private func importFile(_ result: Result<URL, any Error>) {
         guard case .success(let url) = result else { return }
-        let name = url.lastPathComponent
-        if !model.project.files.contains(where: { $0.id == name }) {
-            model.project.files.append(ProjectFile(id: name, name: name, detail: "가져온 파일"))
+        guard let code = url.readImportedText(),
+              model.project.addFile(named: url.lastPathComponent, code: code) != nil else {
+            isImportFailed = true
+            return
         }
         model.pop()
+    }
+}
+
+extension URL {
+    /// 파일 앱에서 고른 텍스트 파일을 읽는다.
+    func readImportedText() -> String? {
+        let isAccessing = startAccessingSecurityScopedResource()
+        defer { if isAccessing { stopAccessingSecurityScopedResource() } }
+        return try? String(contentsOf: self, encoding: .utf8)
     }
 }

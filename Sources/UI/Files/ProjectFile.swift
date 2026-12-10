@@ -3,7 +3,7 @@ import Foundation
 struct ProjectFile: Identifiable, Hashable {
     let id: String
     let name: String
-    let detail: String
+    var detail: String
     /// 폴더가 아니면 nil.
     var children: [ProjectFile]?
 
@@ -13,6 +13,17 @@ struct ProjectFile: Identifiable, Hashable {
         if isFolder { return "DIR" }
         let fileExtension = (name as NSString).pathExtension
         return fileExtension == "json" ? "{ }" : fileExtension.uppercased()
+    }
+
+    static func language(ofFileNamed name: String) -> String {
+        switch (name as NSString).pathExtension.lowercased() {
+        case "js": "JavaScript"
+        case "ts": "TypeScript"
+        case "py": "Python"
+        case "json": "JSON"
+        case "md": "Markdown"
+        default: "텍스트"
+        }
     }
 }
 

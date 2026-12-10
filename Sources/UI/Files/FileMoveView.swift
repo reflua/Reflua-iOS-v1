@@ -8,8 +8,9 @@ struct FileMoveView: View {
     let folders: [ProjectFile]
     let actions: BotScreenActions
     let onOpenFolder: (ProjectFile) -> Void
-    let onShowMenu: (ProjectFile) -> Void
     let onCancel: () -> Void
+
+    @State private var menuFolder: ProjectFile?
 
     var body: some View {
         BotScreen(botName: botName, tab: .code, actions: actions) {
@@ -26,7 +27,7 @@ struct FileMoveView: View {
                                 name: folder.name,
                                 detail: folder.name == currentFolder ? "현재 파일이 있는 폴더" : folder.detail,
                                 onOpen: { onOpenFolder(folder) },
-                                onShowMenu: { onShowMenu(folder) }
+                                onShowMenu: { menuFolder = folder }
                             )
                         }
                     }
@@ -45,6 +46,14 @@ struct FileMoveView: View {
             .padding(.top, Spacing.space24)
             .padding(.bottom, Spacing.space16)
         }
+        .confirmationDialog(
+            menuFolder?.name ?? "",
+            isPresented: Binding(get: { menuFolder != nil }, set: { if !$0 { menuFolder = nil } }),
+            titleVisibility: .visible,
+            presenting: menuFolder
+        ) { folder in
+            Button("이 폴더로 이동") { onOpenFolder(folder) }
+        }
     }
 }
 
@@ -56,7 +65,6 @@ struct FileMoveView: View {
         folders: ProjectFile.samples.filter(\.isFolder),
         actions: BotScreenActions(),
         onOpenFolder: { _ in },
-        onShowMenu: { _ in },
         onCancel: {}
     )
 }
