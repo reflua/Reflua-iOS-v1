@@ -68,17 +68,47 @@ final class BotFlowModel {
     // MARK: - 봇
 
     func create(_ draft: BotDraft) {
-        let bot = Bot(
-            id: UUID().uuidString,
+        add(
             name: draft.name.trimmingCharacters(in: .whitespaces),
             summary: draft.summary,
             language: draft.language,
+            project: BotProject()
+        )
+    }
+
+    /// 코드 파일 하나로 봇을 만든다. 지원하지 않는 파일이면 false를 돌려준다.
+    func importBot(from url: URL) -> Bool {
+        guard let language = BotLanguage(fileExtension: url.pathExtension),
+              let code = url.readImportedText() else { return false }
+        var project = BotProject()
+        if let file = project.addFile(named: url.lastPathComponent, code: code) {
+            project.open(file)
+        }
+        add(
+            name: url.deletingPathExtension().lastPathComponent,
+            summary: "\(url.lastPathComponent)에서 가져왔어요",
+            language: language,
+            project: project
+        )
+        return true
+    }
+
+    private func add(name: String, summary: String, language: BotLanguage, project: BotProject) {
+        let bot = Bot(
+            id: UUID().uuidString,
+            name: name,
+            summary: summary,
+            language: language,
             lastRun: "실행 기록 없음",
             isRunning: false
         )
         bots.append(bot)
-        projects[bot.id] = BotProject()
+        projects[bot.id] = project
         openDetail(bot)
+    }
+
+    func setAllRunning(_ isRunning: Bool) {
+        bots.filter { $0.isRunning != isRunning }.forEach(toggleRunning)
     }
 
     func toggleRunning(_ bot: Bot) {

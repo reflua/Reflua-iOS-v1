@@ -6,6 +6,9 @@ struct BotFlowView: View {
     let defaultLanguage: BotLanguage
     let onSelectTab: (MainTab) -> Void
 
+    @State private var isListMenuPresented = false
+    @State private var isBotImporterPresented = false
+    @State private var isBotImportFailed = false
     @State private var isMorePresented = false
     @State private var menuFile: ProjectFile?
     @State private var deletingFile: ProjectFile?
@@ -22,13 +25,28 @@ struct BotFlowView: View {
             BotListView(
                 bots: model.bots,
                 onSelectTab: onSelectTab,
-                onMore: {},
+                onMore: { isListMenuPresented = true },
                 onOpen: { model.openDetail($0) },
                 onToggleRunning: { model.toggleRunning($0) },
                 onCreate: { model.path.append(.creation) },
-                onImport: {}
+                onImport: { isBotImporterPresented = true }
             )
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog("더보기", isPresented: $isListMenuPresented) {
+                Button("모두 실행") { model.setAllRunning(true) }
+                    .disabled(model.bots.allSatisfy(\.isRunning))
+                Button("모두 중지") { model.setAllRunning(false) }
+                    .disabled(!model.bots.contains(where: \.isRunning))
+            }
+            .fileImporter(isPresented: $isBotImporterPresented, allowedContentTypes: [.item]) { result in
+                guard case .success(let url) = result else { return }
+                isBotImportFailed = !model.importBot(from: url)
+            }
+            .alert("봇을 가져오지 못했어요", isPresented: $isBotImportFailed) {
+                Button("확인") {}
+            } message: {
+                Text("JavaScript, TypeScript, Python 파일을 선택해 주세요.")
+            }
             .navigationDestination(for: BotRoute.self) { route in
                 destination(route)
                     .toolbar(.hidden, for: .navigationBar)
