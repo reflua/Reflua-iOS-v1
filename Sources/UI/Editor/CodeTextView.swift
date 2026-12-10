@@ -21,7 +21,8 @@ struct CodeTextView: UIViewRepresentable {
     func makeUIView(context: Context) -> CodeScrollView {
         let view = CodeScrollView(style: style)
         view.textView.delegate = context.coordinator
-        view.setCode(code)
+        view.textView.text = code
+        view.refresh()
         return view
     }
 
