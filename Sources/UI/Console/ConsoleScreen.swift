@@ -36,7 +36,7 @@ struct ConsoleScreen<Content: View, Footer: View>: View {
 
                 footer
                     .padding(.horizontal, Spacing.space24)
-                    .padding(.bottom, Spacing.space16)
+                    .padding(.vertical, Spacing.space16)
             }
         }
     }
