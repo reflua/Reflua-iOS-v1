@@ -23,9 +23,11 @@ struct EnvironmentVariablesView: View {
     let variables: [EnvironmentVariable]
     let actions: BotScreenActions
     let onAdd: (EnvironmentVariable) -> Void
-    let onEdit: (EnvironmentVariable) -> Void
+    /// 고치기 전 이름과 고친 변수를 전달한다.
+    let onEdit: (EnvironmentVariable.ID, EnvironmentVariable) -> Void
 
     @State private var isAddPresented = false
+    @State private var editingVariable: EnvironmentVariable?
 
     var body: some View {
         SettingScreen(
@@ -47,7 +49,7 @@ struct EnvironmentVariablesView: View {
                                 RefluaChip(title: "비밀", isHighlighted: false)
                                     .accessibilityHidden(true)
                             } else {
-                                SettingTextButton(title: "편집") { onEdit(variable) }
+                                SettingTextButton(title: "편집") { editingVariable = variable }
                                     .accessibilityLabel("\(variable.name) 편집")
                             }
                         }
@@ -67,6 +69,15 @@ struct EnvironmentVariablesView: View {
                 onAdd(variable)
             }
         }
+        .sheet(item: $editingVariable) { original in
+            EnvironmentVariableSheet(
+                editing: original,
+                unavailableNames: Set(variables.map(\.name)).subtracting([original.name])
+            ) { variable in
+                editingVariable = nil
+                onEdit(original.id, variable)
+            }
+        }
     }
 }
 
@@ -75,6 +86,6 @@ struct EnvironmentVariablesView: View {
         variables: EnvironmentVariable.samples,
         actions: BotScreenActions(),
         onAdd: { _ in },
-        onEdit: { _ in }
+        onEdit: { _, _ in }
     )
 }
