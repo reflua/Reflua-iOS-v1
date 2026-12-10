@@ -36,7 +36,7 @@ struct BotSettingDestination: View {
                 blockedUsers: model.project.blockedUsers,
                 actions: actions,
                 onRemove: remove,
-                onAdd: {}
+                onAdd: add
             )
         case .environment:
             EnvironmentVariablesView(
@@ -46,7 +46,10 @@ struct BotSettingDestination: View {
                     model.project.variables.removeAll { $0.name == variable.name }
                     model.project.variables.append(variable)
                 },
-                onEdit: { _ in }
+                onEdit: { id, variable in
+                    guard let index = model.project.variables.firstIndex(where: { $0.id == id }) else { return }
+                    model.project.variables[index] = variable
+                }
             )
         }
     }
@@ -59,6 +62,14 @@ struct BotSettingDestination: View {
             createdAt: model.project.statistics == nil ? "오늘" : BotProfile.sample.createdAt,
             lastRun: model.bot.lastRun
         )
+    }
+
+    private func add(_ user: FilteredUser) {
+        if model.project.userFilterMode == .allowList {
+            model.project.allowedUsers.append(user)
+        } else {
+            model.project.blockedUsers.append(user)
+        }
     }
 
     private func remove(_ user: FilteredUser) {
