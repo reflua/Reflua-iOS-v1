@@ -26,7 +26,7 @@ struct BotScreen<Content: View>: View {
 
     var body: some View {
         BottomNavigationScreen(tab: .bots, onSelectTab: actions.onSelectMainTab) {
-            BackTitleBar(title: botName, weight: tab == .code ? .medium : .bold, onBack: actions.onBack)
+            BackTitleBar(title: botName, weight: tab == .console ? .bold : .medium, onBack: actions.onBack)
             tabBar
 
             content
@@ -70,6 +70,7 @@ struct BackTitleBar: View {
     let title: String
     var weight = PretendardWeight.medium
     let onBack: () -> Void
+    var trailingAction: (title: String, action: () -> Void)?
 
     var body: some View {
         HStack(spacing: Spacing.space12) {
@@ -84,6 +85,18 @@ struct BackTitleBar: View {
             MainTitle(title: title, weight: weight)
                 .lineLimit(1)
             Spacer(minLength: 0)
+
+            if let trailingAction {
+                Button(action: trailingAction.action) {
+                    Text(trailingAction.title)
+                        .typography(.setting)
+                        .foregroundStyle(Color.bgBrand)
+                        .padding(.horizontal, Spacing.space12)
+                        .frame(minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, Spacing.space12)
         .frame(minHeight: 56)
